@@ -1,116 +1,53 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Projeto Sentinela</title>
-
-    <link rel="stylesheet" href="style.css">
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthSys - Sistema de Saúde</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <div class="background"></div>
-
 <div class="container">
-
-    <div class="logo">
-    <img src="ChatGPT Image 17_08_2026, 11_07_05.png" alt="Logo HealthSys">
+  <div class="logo"><img src="ChatGPT Image 17_08_2026, 11_07_05.png" alt="Logo HealthSys"></div>
+  <h1>HealthSys</h1>
+  <h2>sistema de saúde.</h2>
+  <p>Sistema Integrado de Atendimento Hospitalar</p>
+  <input id="usuario" placeholder="Usuário" autocomplete="username">
+  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="btnEntrar" onclick="login()">Entrar no Sistema</button>
+  <p id="mensagem" role="status" aria-live="polite"></p>
 </div>
-
-    <h1>HealthSys</h1>
-    <h2>sistema de saúde.</h2>
-
-    <p>Sistema Integrado de Atendimento Hospitalar</p>
-
-    <input
-        id="usuario"
-        placeholder="Usuário">
-
-    <input
-        id="senha"
-        type="password"
-        placeholder="Senha">
-
-    <button onclick="login()">
-        Entrar no Sistema
-    </button>
-
-</div>
-
 <script>
-
 async function login() {
-
-    const usuario = document.getElementById("usuario").value.trim();
-    const senha = document.getElementById("senha").value.trim();
-
-    if (!usuario || !senha) {
-        alert("Digite o usuário e a senha.");
-        return;
-    }
-
-    try {
-
-        const resposta = await fetch("/login", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                usuario: usuario,
-                senha: senha
-            })
-
-        });
-
-        const data = await resposta.json();
-
-        console.log("Resposta do servidor:", data);
-
-        if (!resposta.ok) {
-
-            alert(data.erro || "Usuário ou senha incorretos.");
-
-            return;
-        }
-
-        if (data.tipo === "triagem") {
-
-            window.location.href = "triagem.html";
-
-        } else if (data.tipo === "medico") {
-
-            window.location.href = "medico.html";
-
-        } else if (data.tipo === "atendimento") {
-
-            window.location.href = "atendimento.html";
-
-        } else {
-
-            alert("Tipo de usuário não reconhecido.");
-
-        }
-
-    } catch (erro) {
-
-        console.error("Erro no login:", erro);
-
-        alert("Não foi possível conectar ao servidor.");
-
-    }
-
+  const usuario = document.getElementById("usuario").value.trim();
+  const senha = document.getElementById("senha").value;
+  const botao = document.getElementById("btnEntrar");
+  const mensagem = document.getElementById("mensagem");
+  if (!usuario || !senha) { mensagem.textContent = "Digite o usuário e a senha."; return; }
+  botao.disabled = true; botao.textContent = "Entrando...";
+  try {
+    const resposta = await fetch("/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, senha })
+    });
+    const data = await resposta.json();
+    if (!resposta.ok) { mensagem.textContent = data.erro || "Usuário ou senha incorretos."; return; }
+    const paginas = {
+      triagem: "triagem.html",
+      medico: "medico.html",
+      atendimento: "atendimento.html",
+      almoxarifado: "almoxarifado.html"
+    };
+    if (!paginas[data.tipo]) { mensagem.textContent = "Tipo de usuário não reconhecido."; return; }
+    window.location.href = paginas[data.tipo];
+  } catch (erro) {
+    mensagem.textContent = "Não foi possível conectar ao servidor.";
+    console.error(erro);
+  } finally {
+    botao.disabled = false; botao.textContent = "Entrar no Sistema";
+  }
 }
-
 </script>
-
 </body>
 </html>

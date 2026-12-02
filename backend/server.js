@@ -232,6 +232,95 @@ app.get("/medicacoes", (req, res) => {
   res.json(db.consultas);
 });
 
+
+// ALMOXARIFADO: estoque de medicamentos e materiais hospitalares
+function prepararEstoque(db) {
+  db.estoque = Array.isArray(db.estoque) ? db.estoque : [];
+  db.movimentacoes = Array.isArray(db.movimentacoes) ? db.movimentacoes : [];
+}
+
+app.get("/estoque", (req, res) => {
+  const db = readDB();
+  prepararEstoque(db);
+  res.json({ itens: db.estoque, movimentacoes: db.movimentacoes.slice(-100).reverse() });
+});
+
+app.post("/estoque", (req, res) => {
+  const db = readDB();
+  prepararEstoque(db);
+  const nome = String(req.body.nome || "").trim();
+  const tipo = String(req.body.tipo || "").trim();
+  const unidade = String(req.body.unidade || "").trim();
+  const quantidade = Number(req.body.quantidade);
+  const minimo = Number(req.body.minimo);
+  const lote = String(req.body.lote || "").trim();
+
+  if (!nome || !["Medicamento", "Material hospitalar"].includes(tipo) || !unidade ||
+      !Number.isInteger(quantidade) || quantidade < 0 ||
+      !Number.isInteger(minimo) || minimo < 0) {
+    return res.status(400).json({ erro: "Confira nome, tipo, unidade, quantidade e estoque mínimo." });
+  }
+
+  if (db.estoque.some(i => i.nome.toLowerCase() === nome.toLowerCase() &&
+      i.tipo === tipo && (i.lote || "") === lote)) {
+    return res.status(409).json({ erro: "Esse produto e lote já estão cadastrados. Registre uma entrada." });
+  }
+
+  const item = {
+    id: Date.now(), nome, tipo,
+    categoria: String(req.body.categoria || "").trim(),
+    unidade, quantidade, minimo,
+    validade: String(req.body.validade || ""),
+    lote,
+    fornecedor: String(req.body.fornecedor || "").trim(),
+    atualizadoEm: new Date().toISOString()
+  };
+  db.estoque.push(item);
+
+  if (quantidade > 0) {
+    db.movimentacoes.push({
+      id: Date.now() + 1, itemId: item.id, itemNome: item.nome,
+      tipo: "Entrada inicial", quantidade,
+      observacao: "Cadastro inicial do item",
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  writeDB(db);
+  res.status(201).json(item);
+});
+
+function registrarMovimentacao(req, res, operacao) {
+  const db = readDB();
+  prepararEstoque(db);
+  const item = db.estoque.find(i => Number(i.id) === Number(req.body.itemId));
+  const quantidade = Number(req.body.quantidade);
+
+  if (!item) return res.status(404).json({ erro: "Produto não encontrado." });
+  if (!Number.isInteger(quantidade) || quantidade <= 0) {
+    return res.status(400).json({ erro: "Informe uma quantidade inteira maior que zero." });
+  }
+  if (operacao === "saida" && item.quantidade < quantidade) {
+    return res.status(400).json({ erro: "Estoque insuficiente para essa saída." });
+  }
+
+  item.quantidade += operacao === "entrada" ? quantidade : -quantidade;
+  item.atualizadoEm = new Date().toISOString();
+  const movimento = {
+    id: Date.now(), itemId: item.id, itemNome: item.nome,
+    tipo: operacao === "entrada" ? "Entrada" : "Saída",
+    quantidade,
+    observacao: String(req.body.observacao || "").trim(),
+    createdAt: new Date().toISOString()
+  };
+  db.movimentacoes.push(movimento);
+  writeDB(db);
+  res.json({ item, movimento });
+}
+
+app.post("/estoque/entrada", (req, res) => registrarMovimentacao(req, res, "entrada"));
+app.post("/estoque/saida", (req, res) => registrarMovimentacao(req, res, "saida"));
+
 // INICIAR SERVIDOR
 app.listen(process.env.PORT || 3000, () => {
   console.log("Hospital Sentinela iniciado!");
