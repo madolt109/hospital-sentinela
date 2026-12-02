@@ -1,166 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<header class="navbar">
-    <div class="nav-brand">
-        <div class="logo-icon">
-
-        </div>
-     <div>
-    <h1>Hospital Pro - Almoxarifado</h1>
-    <span>Gestão de Entrada e Controle de Estoque
-
-        </span>
-     </div>
-     <span class="user-pill" id="nomeUsuario">Almoxarifado</span>
-     <a href="index.html" class="btn-nav">sair</a>
-     </div>
-</header>
-
-<div class="container"></div>
-
-<!--Alerta -->
-<div class="alerta-estoque" id="alerta-Estoque" style="display: nome;">
-    <strong>Atenção</strong> <span id="alertaTexto"></span>
-</div>
-
-<!--STATS-->
-<div class="stats-btn">
-    <div class="stats-card">
-        <div class="stat-icon purple"></div>
-        <div class="stat-value" id="statItens">-</div>
-        <div class="stat-label">Tipos Cadastrados</div>
-    </div>
-</div>
-<div class="stat-card">
-    <div class="stat-icon green"></div>
-    <div>
-        <div class="stat-value" id="status">-</div>
-        <div class="stat-label">Estoque Normal</div>
-    </div>
-</div>
-<div class="stat-card">
-    <div class="stat-icon orange"></div>
-    <div>
-        <div class="stat-value" id="statBaivo">-</div>
-        <div class="stat-label">Estoque Baixo (menor que 10)</div>
-    </div>
-</div>
-<div class="stat-card">
-    <div class="stat-icon red"></div>
-    <div>
-        <div class="stat-value" id="statZerado">-</div>
-        <div class="stat-label">Zerados / Esgotados</div>
-     </div>
-   </div>
-</div>
-
-<!--MAIN GRID-->
-<div class="main-grid">
-
- <!-- COLUNA ESQUERDA: FORMULÀRIO ENTRADA-->
-  <div>
-   <div class="card">
-    <div class="card-header"></div>
-        <h2>Entrada de Medicamentos</h2>
-    </div>
-    <div class="card-body">
-      
-        <!--Tabs: Novo ou Repor-->
-        <div class="entrada tabs">
-            <button class="tab-btn active" id="tabNovo"
-            onclick="setTab('novo')">Novo Medicamento</button>
-            <button class="tab-btn" id="tabRepor" onclick="setTab('repor')">Repor existente</button>
-        </div>
-
-        <!--PAINEL: Cadastrar Novo-->
-        <div id="painelNovo">
-         <div class="form-group">
-            <label class="emNome">Nome do Medicamento</label>
-            <input type="text" id="emNome" class="form-control"
-            placeholder="Ex: parecetomol 75dmg"
-            autocomplete="off">    
-         </div>
-        <div class="form-group">
-                        <label for="emQtd">Quantidade
-                           <small>>(unidades a adicionar)</small></label>
-                        <input type="number" id="emQtd"
-                        class="form-control" value="10" min="1">                   
-                    </div>
-                    <div class="form-group">
-                        <label for="emUunidade">Tipo de unidade</label>
-                        <select id="emUnidade" class="form-control">
-                            <option value="comprimidos">Comprimidos</option>
-                              <option value="capsulas">Cápsulas</option>
-                                <option value="frascos">Frascos</option>
-                                  <option value="ampolas">Empola</option>
-                                    <option value="sachês">Sachês</option>
-                                      <option value="unidades">Unidades</option>
-                 
-                            </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="emCategorias">Categorias Farmacológica</label>
-                        <select for="emCategorias" class="form-control">
-                            <option value="Analgésico/Antipiréticos">Analgésico/Antipirético</option>
-                             <option value="Antibióticos">Antibióticos</option>
-                              <Option value="Anti-inflamatório">Anti-inflamatório</Option>
-                                <Option value="Antialérgico">Antialérgico</Option>
-                                  <Option value="Protetor Gastrico">Protetor Gastrico</Option>
-                                    <Option value="Antiespamódico">Antiespamódico</Option>
-                                     <Option value="Antimetico">Antimetico</Option>
-                                      <Option value="Solução">Solução<Solução/Option>
-                                       <Option value="Vitamina/Suplemento">Vitamina/Suplememto</Option>
-                             <Option value="Geral">Geral</Option>
-                        </select>
-                    </div>
-                    <button class="btn-full btn-purple" onclick="darEntrada()">Resgistrar Entrada no estoque</button>
-                </div>
-
-                <!--PAINEL: Repor Existente-->
-                <div id="paianelRepor" style="display: none">
-                    <div class="form-group">
-                        <label for="selReporMed">Selecionar Medicamento</label>
-                        <select id="selReporMed" class="form-control">
-                            <option value="">---Selecione---</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                      <label for="reporQtd">Quantidade a Adicionar</label>
-                      <input type="number" id="reporQtd"
-                      class="form-control" value="10" min="1">
-                    </div>
-                    <div class="form-group">
-                      <label for="reporObs">Observação</label><small>(Opcional)</small>
-                      <input type="text" id="reporObs" class="form-control" placeholder="Ex: nota fiscal NF-001">
-                    </div>
-                    <button class="btn-full btn-purple"
-                    onclick="reporEstoque()">Adicionar ao estoque existente
-                </button>
-                </div>
-            </div>
-        </div>
-        <!--Historico de Entrada -->
-        <div class="card" style="margin-top:20px">
-        <div class="card-header">
-         <h2>📋 Útimas Entradas Registradas</h2>
-         <button class="btn-sm btn-seconday"
-         onclick="carregarHistoricoEntradas()"></button>
-         <div class="card-body" id="historicoEntradas">
-                <div clas="empty-state">
-                    <div class="empty-icon">📋</div>
-                    <p>Nenhuma entrada regis>trada ainda</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-</body>     
-</html>   
-  
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HealthSys | Almoxarifado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102b50;--blue:#1769aa;--bg:#f4f7fb;--line:#e5ebf2;--muted:#718096;--green:#16845b;--orange:#b96b12;--red:#c43d4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2b3a;font-family:Inter,Arial,sans-serif}.layout{min-height:100vh;display:grid;grid-template-columns:230px 1fr}.sidebar{background:var(--navy);color:white;padding:25px 16px;display:flex;flex-direction:column;gap:25px}.brand{font-weight:800;font-size:20px;padding:8px}.brand small{display:block;font-size:10px;color:#b8c9dd;font-weight:400;margin-top:4px}.nav a{display:block;color:#d5e1ef;text-decoration:none;padding:12px;border-radius:9px;font-size:13px}.nav a.active,.nav a:hover{background:#21466f;color:white}main{padding:30px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.top h1{margin:5px 0;color:var(--navy);font-size:27px}.top p{margin:0;color:var(--muted);font-size:13px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 20px #15304f0b}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:17px;align-items:start}.panel{margin-bottom:17px}.panel h2{font-size:15px;color:var(--navy);margin:0 0 15px}label{display:block;font-size:11px;font-weight:600;color:#52657a;margin:12px 0 5px}input,select{width:100%;padding:10px;border:1px solid #dce4ed;border-radius:8px;font:inherit;font-size:12px;background:white}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:8px;padding:11px 14px;font-weight:700;font-size:12px;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf4fb;color:var(--blue)}.full{width:100%;margin-top:14px}.tabs{display:flex;background:#f1f5f9;padding:4px;border-radius:8px;margin-bottom:13px}.tab{flex:1;border:0;background:transparent;padding:9px;border-radius:6px;font-size:11px;cursor:pointer}.tab.active{background:white;color:var(--blue);font-weight:700}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}th{text-align:left;background:#f7f9fc;color:#738196;font-size:10px;padding:11px}td{padding:12px 10px;border-bottom:1px solid #edf1f5;font-size:11px}.pill{padding:4px 7px;border-radius:20px;font-size:10px;font-weight:700}.ok{background:#e8f7f0;color:var(--green)}.low{background:#fff3df;color:var(--orange)}.zero{background:#ffeaec;color:var(--red)}.type{background:#edf4fb;color:#35658e}.muted{color:var(--muted)}.empty{text-align:center;padding:25px;color:var(--muted)}.history .move{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #edf1f5;font-size:11px}.in{color:var(--green);font-weight:700}.out{color:var(--red);font-weight:700}.notice{display:none;padding:12px;background:#fff4e6;color:#86500d;border-radius:9px;margin-bottom:15px;font-size:12px}.msg{font-size:11px;margin-top:8px;min-height:14px;color:var(--red)}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.layout{grid-template-columns:1fr}.sidebar{padding:12px}.nav{display:flex;overflow:auto;gap:5px}.nav a{white-space:nowrap}.nav a:not(.active){display:none}main{padding:18px 12px}.top h1{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand">✚ HealthSys<small>Sistema Integrado de Saúde</small></div><nav class="nav"><a href="index.html">⌂ Início / Sair</a><a href="atendimento.html">＋ Atendimento</a><a href="triagem.html">♡ Triagem</a><a href="medico.html">✚ Painel médico</a><a href="medicacoes.html">▤ Medicações</a><a class="active" href="almoxarifado.html">▦ Almoxarifado</a></nav></aside>
+<main><header class="top"><div><div class="eyebrow">Suprimentos e farmácia</div><h1>Almoxarifado</h1><p>Controle de medicamentos e materiais hospitalares.</p></div></header>
+<div id="notice" class="notice"></div><section class="stats"><article class="stat"><span>Itens cadastrados</span><strong id="total">0</strong></article><article class="stat"><span>Estoque normal</span><strong id="normal">0</strong></article><article class="stat"><span>Estoque baixo</span><strong id="baixo">0</strong></article><article class="stat"><span>Itens esgotados</span><strong id="zerado">0</strong></article></section>
+<div class="grid"><div><section class="panel"><h2>Cadastro de item</h2><form id="cadastro"><label>Nome do produto *</label><input id="nome" required maxlength="100" placeholder="Ex.: Luvas de procedimento"><div class="two"><div><label>Tipo *</label><select id="tipo"><option>Medicamento</option><option>Material hospitalar</option></select></div><div><label>Categoria</label><input id="categoria" placeholder="Ex.: Antibiótico"></div></div><div class="two"><div><label>Unidade *</label><select id="unidade"><option>unidades</option><option>comprimidos</option><option>cápsulas</option><option>caixas</option><option>frascos</option><option>ampolas</option><option>pares</option><option>pacotes</option><option>rolos</option></select></div><div><label>Quantidade inicial *</label><input id="qtd" type="number" min="0" step="1" value="0" required></div></div><div class="two"><div><label>Estoque mínimo *</label><input id="minimo" type="number" min="0" step="1" value="5" required></div><div><label>Validade</label><input id="validade" type="date"></div></div><div class="two"><div><label>Lote</label><input id="lote"></div><div><label>Fornecedor</label><input id="fornecedor"></div></div><button class="btn primary full">＋ Cadastrar produto</button><div class="msg" id="msgCad"></div></form></section>
+<section class="panel"><h2>Movimentar estoque</h2><div class="tabs"><button class="tab active" id="tabEntrada" type="button">Entrada</button><button class="tab" id="tabSaida" type="button">Saída</button></div><form id="movimento"><label>Produto *</label><select id="item" required><option value="">Selecione um produto</option></select><label>Quantidade *</label><input id="qtdMov" type="number" min="1" step="1" required><label>Observação</label><input id="obs" placeholder="Nota fiscal ou setor de destino"><button class="btn primary full" id="btnMov">Registrar entrada</button><div class="msg" id="msgMov"></div></form></section></div>
+<div><section class="panel"><h2>Inventário</h2><label>Buscar produto</label><input id="busca" placeholder="Nome ou categoria..."><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="lista"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody></table></div></section><section class="panel"><h2>Histórico de movimentações</h2><div id="historico" class="history"><div class="empty">Carregando...</div></div></section></div></div></main></div>
+<script>
+let itens=[],tipoMov="entrada";const $=id=>document.getElementById(id);const data=v=>v?new Date(v).toLocaleDateString("pt-BR"):"—";const hora=v=>v?new Date(v).toLocaleString("pt-BR"):"";
+async function api(url,opt={}){const r=await fetch(url,opt);const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.erro||"Falha na operação");return d}
+function status(i){return +i.quantidade<=0?["Esgotado","zero"]:+i.quantidade<=+i.minimo?["Estoque baixo","low"]:["Normal","ok"]}
+function el(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function render(d){itens=d.itens||[];$("total").textContent=itens.length;$("normal").textContent=itens.filter(i=>status(i)[1]==="ok").length;$("baixo").textContent=itens.filter(i=>status(i)[1]==="low").length;$("zerado").textContent=itens.filter(i=>status(i)[1]==="zero").length;const alertas=itens.filter(i=>status(i)[1]!=="ok");$("notice").style.display=alertas.length?"block":"none";$("notice").textContent=alertas.length+" produto(s) precisam de atenção: "+alertas.slice(0,4).map(i=>i.nome).join(", ");
+const termo=$("busca").value.toLowerCase();const lista=$("lista");lista.replaceChildren();const filtrados=itens.filter(i=>(i.nome+" "+(i.categoria||"")).toLowerCase().includes(termo));if(!filtrados.length){let tr=document.createElement("tr"),td=el("td",itens.length?"Nenhum resultado":"Nenhum produto cadastrado","empty");td.colSpan=5;tr.append(td);lista.append(tr)}filtrados.forEach(i=>{let tr=document.createElement("tr"),n=document.createElement("td");n.append(el("b",i.nome));n.append(el("div",i.categoria||i.lote||"Sem categoria","muted"));let t=document.createElement("td");t.append(el("span",i.tipo,"pill type"));let s=status(i),st=document.createElement("td");st.append(el("span",s[0],"pill "+s[1]));tr.append(n,t,el("td",i.quantidade+" "+i.unidade),el("td",data(i.validade)),st);lista.append(tr)});
+const sel=$("item"),old=sel.value;sel.replaceChildren(el("option","Selecione um produto"));sel.options[0].value="";itens.forEach(i=>{let o=el("option",i.nome+" — "+i.quantidade+" "+i.unidade);o.value=i.id;sel.append(o)});if(itens.some(i=>String(i.id)===old))sel.value=old;
+$("historico").replaceChildren();const hist=d.movimentacoes||[];if(!hist.length)$("historico").append(el("div","Nenhuma movimentação registrada.","empty"));hist.forEach(m=>{let row=document.createElement("div");row.className="move";let info=document.createElement("div");info.append(el("b",m.itemNome),el("div",(m.observacao||"Sem observação")+" · "+hora(m.createdAt),"muted"));row.append(info,el("strong",(m.tipo==="Saída"?"− ":"+ ")+m.quantidade,m.tipo==="Saída"?"out":"in"));$("historico").append(row)})}
+async function carregar(){try{render(await api("/estoque"))}catch(e){$("lista").innerHTML='<tr><td colspan="5" class="empty"></td></tr>';$("lista").querySelector("td").textContent=e.message}}
+$("cadastro").addEventListener("submit",async e=>{e.preventDefault();$("msgCad").textContent="";try{await api("/estoque",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:$("nome").value.trim(),tipo:$("tipo").value,categoria:$("categoria").value.trim(),unidade:$("unidade").value,quantidade:+$("qtd").value,minimo:+$("minimo").value,validade:$("validade").value,lote:$("lote").value.trim(),fornecedor:$("fornecedor").value.trim()})});$("cadastro").reset();$("qtd").value=0;$("minimo").value=5;$("msgCad").style.color="green";$("msgCad").textContent="Produto cadastrado!";carregar()}catch(e){$("msgCad").textContent=e.message}});
+function trocar(t){tipoMov=t;$("tabEntrada").classList.toggle("active",t==="entrada");$("tabSaida").classList.toggle("active",t==="saida");$("btnMov").textContent=t==="entrada"?"Registrar entrada":"Registrar saída"}$("tabEntrada").onclick=()=>trocar("entrada");$("tabSaida").onclick=()=>trocar("saida");
+$("movimento").addEventListener("submit",async e=>{e.preventDefault();try{await api("/estoque/"+tipoMov,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({itemId:$("item").value,quantidade:+$("qtdMov").value,observacao:$("obs").value.trim()})});$("movimento").reset();$("msgMov").style.color="green";$("msgMov").textContent=tipoMov==="entrada"?"Entrada registrada!":"Saída registrada!";carregar()}catch(e){$("msgMov").textContent=e.message}});
+$("busca").addEventListener("input",()=>carregar());carregar();
+</script></body></html>
